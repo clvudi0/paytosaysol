@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE INTERNET WALL — Pay to Post. Top Payers Rule the Board.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Mono:wght@400;700&family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════
+   CSS RESET & VARIABLES
+   ═══════════════════════════════════════ */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg-deep: #0a0612;
+  --bg-surface: #110d1d;
+  --bg-card: #1a1328;
+  --neon-pink: #ff0064;
+  --neon-blue: #00d4ff;
+  --neon-yellow: #ffe600;
+  --neon-green: #39ff14;
+  --neon-purple: #bf5af2;
+  --text-primary: #f0e8ff;
+  --text-dim: rgba(240, 232, 255, 0.4);
+  --text-mid: rgba(240, 232, 255, 0.65);
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-accent: rgba(255, 0, 100, 0.2);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  font-family: 'Space Mono', monospace;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ═══════════════════════════════════════
+   SCANLINES + CRT OVERLAY
+   ═══════════════════════════════════════ */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.04) 2px,
+    rgba(0,0,0,0.04) 4px
+  );
+  pointer-events: none;
+  z-index: 9999;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.4) 100%);
+  pointer-events: none;
+  z-index: 9998;
+}
+
+/* ═══════════════════════════════════════
+   BACKGROUND GRID + STARS
+   ═══════════════════════════════════════ */
+.bg-effects {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.bg-effects .grid {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(0deg, transparent, transparent 59px, rgba(255,0,100,0.03) 59px, rgba(255,0,100,0.03) 60px),
+    repeating-linear-gradient(90deg, transparent, transparent 59px, rgba(0,212,255,0.03) 59px, rgba(0,212,255,0.03) 60px);
+}
+
+.bg-effects .glow-top {
+  position: absolute;
+  top: -200px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 800px;
+  height: 500px;
+  background: radial-gradient(ellipse, rgba(255,0,100,0.08) 0%, transparent 60%);
+}
+
+.bg-effects .glow-bottom {
+  position: absolute;
+  bottom: -100px;
+  left: 30%;
+  width: 600px;
+  height: 400px;
+  background: radial-gradient(ellipse, rgba(0,212,255,0.06) 0%, transparent 60%);
+}
+
+/* Star particles */
+.star {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: #fff;
+  border-radius: 50%;
+  animation: twinkle var(--dur) ease-in-out infinite;
+  opacity: 0;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0; }
+  50% { opacity: var(--max-op); }
+}
+
+/* ═══════════════════════════════════════
+   GLOBAL WRAPPER
+   ═══════════════════════════════════════ */
+.page-wrapper {
+  position: relative;
+  z-index: 1;
+}
+
+/* ═══════════════════════════════════════
+   NAVBAR
+   ═══════════════════════════════════════ */
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  background: rgba(10,6,18,0.88);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 0 32px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav-logo {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  color: var(--neon-pink);
+  text-shadow: 0 0 20px rgba(255,0,100,0.4);
+  letter-spacing: 2px;
+}
+
+.nav-stats {
+  display: flex;
+  gap: 24px;
+  font-size: 11px;
+}
+
+.nav-stats .ns {
+  color: var(--text-dim);
+}
+
+.nav-stats .ns span {
+  color: var(--neon-yellow);
+  font-weight: 700;
+}
+
+.nav-cta {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  padding: 10px 20px;
+  background: var(--neon-pink);
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  letter-spacing: 1px;
+  clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 5px 100%, 0 calc(100% - 5px));
+  transition: all 0.15s;
+}
+
+.nav-cta:hover {
+  background: #ff3385;
+  transform: scale(1.05);
+}
+
+/* ═══════════════════════════════════════
+   HERO SECTION
+   ═══════════════════════════════════════ */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 80px 24px 60px;
+  position: relative;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  padding: 8px 18px;
+  background: rgba(255,230,0,0.08);
+  border: 1px solid rgba(255,230,0,0.25);
+  color: var(--neon-yellow);
+  letter-spacing: 1px;
+  margin-bottom: 40px;
+  clip-path: polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 4px 100%, 0 calc(100% - 4px));
+  animation: badge-pulse 3s ease-in-out infinite;
+}
+
+@keyframes badge-pulse {
+  0%, 100% { border-color: rgba(255,230,0,0.25); }
+  50% { border-color: rgba(255,230,0,0.6); }
+}
+
+.hero-badge .live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--neon-green);
+  animation: dot-blink 1.5s infinite;
+}
+
+@keyframes dot-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.2; }
+}
+
+.hero h1 {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(1.8rem, 6vw, 4.5rem);
+  line-height: 1.5;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.hero h1 .line1 { color: var(--neon-blue); text-shadow: 0 0 40px rgba(0,212,255,0.4), 0 0 80px rgba(0,212,255,0.15); }
+.hero h1 .line2 { color: var(--neon-pink); text-shadow: 0 0 40px rgba(255,0,100,0.4), 0 0 80px rgba(255,0,100,0.15); }
+.hero h1 .line3 { color: var(--neon-yellow); text-shadow: 0 0 40px rgba(255,230,0,0.4), 0 0 80px rgba(255,230,0,0.15); }
+
+.hero-subtitle {
+  margin-top: 32px;
+  font-size: 14px;
+  line-height: 1.9;
+  color: var(--text-mid);
+  max-width: 520px;
+}
+
+.hero-subtitle strong {
+  color: var(--neon-green);
+  font-weight: 700;
+}
+
+/* Coin slot */
+.coin-slot {
+  margin-top: 48px;
+  border: 2px solid var(--neon-yellow);
+  padding: 24px 40px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background: rgba(255,230,0,0.03);
+  position: relative;
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+  animation: slot-glow 2.5s ease-in-out infinite;
+}
+
+@keyframes slot-glow {
+  0%, 100% { box-shadow: 0 0 20px rgba(255,230,0,0.05); border-color: var(--neon-yellow); }
+  50% { box-shadow: 0 0 40px rgba(255,230,0,0.15); border-color: rgba(255,230,0,0.6); }
+}
+
+.coin-slot .sol-icon {
+  font-size: 36px;
+  line-height: 1;
+  filter: drop-shadow(0 0 10px rgba(255,230,0,0.4));
+}
+
+.coin-slot .slot-info {
+  text-align: left;
+}
+
+.coin-slot .slot-main {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 11px;
+  color: var(--neon-yellow);
+  letter-spacing: 1px;
+}
+
+.coin-slot .slot-sub {
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-top: 6px;
+}
+
+.coin-slot .slot-sub .highlight {
+  color: var(--neon-green);
+}
+
+/* CTA buttons */
+.hero-cta {
+  margin-top: 40px;
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.btn-arcade {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 11px;
+  padding: 18px 36px;
+  border: none;
+  cursor: pointer;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+  transition: all 0.15s;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.btn-arcade.primary {
+  background: var(--neon-pink);
+  color: #fff;
+  box-shadow: 0 4px 30px rgba(255,0,100,0.3);
+}
+
+.btn-arcade.primary:hover {
+  background: #ff3385;
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 8px 40px rgba(255,0,100,0.4);
+}
+
+.btn-arcade.secondary {
+  background: rgba(0,212,255,0.08);
+  color: var(--neon-blue);
+  border: 1px solid rgba(0,212,255,0.3);
+}
+
+.btn-arcade.secondary:hover {
+  background: rgba(0,212,255,0.15);
+  border-color: var(--neon-blue);
+}
+
+/* Scroll indicator */
+.scroll-hint {
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  animation: float-hint 2s ease-in-out infinite;
+}
+
+@keyframes float-hint {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(8px); }
+}
+
+.scroll-hint span {
+  font-size: 9px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.scroll-hint .arrow {
+  font-size: 18px;
+  color: var(--neon-pink);
+  opacity: 0.5;
+}
+
+/* ═══════════════════════════════════════
+   HOW IT WORKS
+   ═══════════════════════════════════════ */
+.how-section {
+  padding: 100px 32px 80px;
+  position: relative;
+}
+
+.how-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(100%, 900px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--neon-pink), transparent);
+  opacity: 0.3;
+}
+
+.section-label {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  text-align: center;
+  margin-bottom: 60px;
+}
+
+.section-label .pink { color: var(--neon-pink); }
+.section-label .blue { color: var(--neon-blue); }
+
+.steps-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.step-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  padding: 32px 24px;
+  position: relative;
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+  transition: all 0.3s;
+}
+
+.step-card:hover {
+  border-color: var(--border-accent);
+  background: rgba(26,19,40,0.8);
+  transform: translateY(-4px);
+}
+
+.step-card .step-num {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 28px;
+  color: var(--neon-pink);
+  opacity: 0.2;
+  margin-bottom: 16px;
+}
+
+.step-card:nth-child(2) .step-num { color: var(--neon-blue); }
+.step-card:nth-child(3) .step-num { color: var(--neon-yellow); }
+.step-card:nth-child(4) .step-num { color: var(--neon-green); }
+
+.step-card .step-icon {
+  font-size: 28px;
+  margin-bottom: 16px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  height: 28px;
+}
+
+.step-card .step-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  color: var(--text-primary);
+}
+
+.step-card .step-desc {
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--text-dim);
+}
+
+/* ═══════════════════════════════════════
+   INTERACTIVE DEMO (MESSAGE FORM)
+   ═══════════════════════════════════════ */
+.demo-section {
+  padding: 80px 32px 100px;
+  position: relative;
+}
+
+.demo-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(100%, 900px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--neon-blue), transparent);
+  opacity: 0.3;
+}
+
+.demo-container {
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.demo-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border-accent);
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  overflow: hidden;
+}
+
+.demo-header {
+  background: rgba(255,0,100,0.08);
+  border-bottom: 1px solid var(--border-accent);
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.demo-header .dh-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.demo-header .dh-dots {
+  display: flex;
+  gap: 5px;
+}
+
+.demo-header .dh-dots span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.demo-header .dh-dots span:nth-child(1) { background: #ff5f57; }
+.demo-header .dh-dots span:nth-child(2) { background: #febc2e; }
+.demo-header .dh-dots span:nth-child(3) { background: #28c840; }
+
+.demo-header .dh-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  color: var(--neon-pink);
+  letter-spacing: 1px;
+}
+
+.demo-header .dh-status {
+  font-size: 10px;
+  color: var(--text-dim);
+}
+
+.demo-body {
+  padding: 28px 24px;
+}
+
+/* Step 1: Write message */
+.form-step {
+  display: none;
+}
+
+.form-step.active {
+  display: block;
+  animation: fadeSlideIn 0.4s ease-out;
+}
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.form-label {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  letter-spacing: 2px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  display: block;
+}
+
+.msg-textarea {
+  width: 100%;
+  min-height: 100px;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 0;
+  padding: 16px;
+  font-family: 'Space Mono', monospace;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text-primary);
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.3s;
+}
+
+.msg-textarea:focus {
+  border-color: var(--neon-pink);
+  box-shadow: 0 0 20px rgba(255,0,100,0.1);
+}
+
+.msg-textarea::placeholder {
+  color: var(--text-dim);
+}
+
+.char-count {
+  text-align: right;
+  font-size: 10px;
+  color: var(--text-dim);
+  margin-top: 8px;
+}
+
+.char-count.warn { color: var(--neon-yellow); }
+.char-count.over { color: var(--neon-pink); }
+
+/* SOL amount input */
+.amount-section {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.amount-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sol-input-wrap {
+  flex: 1;
+  position: relative;
+}
+
+.sol-input {
+  width: 100%;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(255,230,0,0.2);
+  padding: 14px 60px 14px 40px;
+  font-family: 'Space Mono', monospace;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--neon-yellow);
+  outline: none;
+  transition: all 0.3s;
+}
+
+.sol-input:focus {
+  border-color: var(--neon-yellow);
+  box-shadow: 0 0 20px rgba(255,230,0,0.1);
+}
+
+.sol-input-wrap .sol-prefix {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 16px;
+  color: var(--neon-yellow);
+  opacity: 0.5;
+}
+
+.sol-input-wrap .sol-suffix {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 10px;
+  color: var(--text-dim);
+  font-family: 'Press Start 2P', monospace;
+}
+
+.quick-amounts {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.quick-amt {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  padding: 6px 14px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  color: var(--text-mid);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.quick-amt:hover {
+  border-color: var(--neon-yellow);
+  color: var(--neon-yellow);
+  background: rgba(255,230,0,0.05);
+}
+
+.rank-preview {
+  margin-top: 16px;
+  padding: 12px 16px;
+  background: rgba(57,255,20,0.04);
+  border: 1px solid rgba(57,255,20,0.15);
+  font-size: 11px;
+  color: var(--neon-green);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rank-preview .rank-icon { display: inline-flex; align-items: center; }
+
+.form-actions {
+  margin-top: 24px;
+  display: flex;
+  gap: 12px;
+}
+
+.form-actions .btn-arcade {
+  flex: 1;
+  text-align: center;
+}
+
+/* Step 2: Payment */
+.payment-display {
+  text-align: center;
+}
+
+.payment-display .qr-placeholder {
+  width: 180px;
+  height: 180px;
+  margin: 20px auto;
+  background: #fff;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.qr-placeholder .qr-grid {
+  width: 150px;
+  height: 150px;
+  display: grid;
+  grid-template-columns: repeat(15, 1fr);
+  gap: 1px;
+}
+
+.qr-placeholder .qr-grid span {
+  background: #000;
+  border-radius: 1px;
+}
+
+.qr-placeholder .qr-grid span.w {
+  background: #fff;
+}
+
+.payment-addr {
+  margin-top: 20px;
+  padding: 12px 16px;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.payment-addr .addr-text {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-mid);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.payment-addr .copy-btn {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  padding: 6px 12px;
+  background: var(--neon-blue);
+  color: #000;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+
+.payment-addr .copy-btn:hover {
+  background: #5de0ff;
+}
+
+.payment-amount-display {
+  margin-top: 16px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 14px;
+  color: var(--neon-yellow);
+  text-shadow: 0 0 20px rgba(255,230,0,0.3);
+}
+
+.payment-amount-display small {
+  display: block;
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--text-dim);
+  font-weight: 400;
+  margin-top: 4px;
+}
+
+.payment-status {
+  margin-top: 24px;
+  padding: 14px;
+  border: 1px dashed rgba(255,230,0,0.3);
+  font-size: 12px;
+  color: var(--neon-yellow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255,230,0,0.2);
+  border-top-color: var(--neon-yellow);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Step 3: Confirmed */
+.confirm-display {
+  text-align: center;
+  padding: 20px 0;
+}
+
+.confirm-display .check-icon {
+  font-size: 56px;
+  margin-bottom: 16px;
+  animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes popIn {
+  from { transform: scale(0); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.confirm-display .confirm-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 12px;
+  color: var(--neon-green);
+  text-shadow: 0 0 20px rgba(57,255,20,0.4);
+  margin-bottom: 8px;
+}
+
+.confirm-display .confirm-sub {
+  font-size: 12px;
+  color: var(--text-mid);
+}
+
+.confirm-display .tx-link {
+  display: inline-block;
+  margin-top: 16px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  padding: 8px 16px;
+  background: rgba(57,255,20,0.05);
+  border: 1px solid rgba(57,255,20,0.2);
+  color: var(--neon-green);
+  text-decoration: none;
+  transition: all 0.2s;
+}
+
+.confirm-display .tx-link:hover {
+  border-color: var(--neon-green);
+  background: rgba(57,255,20,0.1);
+}
+
+/* ═══════════════════════════════════════
+   LEADERBOARD / WALL
+   ═══════════════════════════════════════ */
+.wall-section {
+  padding: 80px 32px 100px;
+  position: relative;
+}
+
+.wall-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(100%, 900px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--neon-yellow), transparent);
+  opacity: 0.3;
+}
+
+.wall-header {
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.wall-header h2 {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(14px, 3vw, 20px);
+  letter-spacing: 2px;
+}
+
+.wall-header h2 .pink { color: var(--neon-pink); }
+.wall-header h2 .yellow { color: var(--neon-yellow); }
+
+.wall-subtitle {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-top: 10px;
+}
+
+.wall-subtitle .accent { color: var(--neon-green); }
+
+/* Leaderboard table */
+.leaderboard {
+  max-width: 800px;
+  margin: 40px auto 0;
+}
+
+.lb-header {
+  display: grid;
+  grid-template-columns: 60px 1fr 100px 90px;
+  gap: 16px;
+  padding: 12px 20px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.lb-row {
+  display: grid;
+  grid-template-columns: 60px 1fr 100px 90px;
+  gap: 16px;
+  padding: 20px;
+  align-items: center;
+  border-bottom: 1px solid var(--border-subtle);
+  transition: all 0.3s;
+  position: relative;
+}
+
+.lb-row:hover {
+  background: rgba(255,0,100,0.03);
+}
+
+/* Top 3 special styling */
+.lb-row.rank-1 {
+  background: rgba(255,230,0,0.04);
+  border-left: 3px solid var(--neon-yellow);
+  border-bottom-color: rgba(255,230,0,0.15);
+}
+
+.lb-row.rank-2 {
+  background: rgba(0,212,255,0.03);
+  border-left: 3px solid var(--neon-blue);
+}
+
+.lb-row.rank-3 {
+  background: rgba(191,90,242,0.03);
+  border-left: 3px solid var(--neon-purple);
+}
+
+.lb-rank {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.rank-1 .lb-rank { color: var(--neon-yellow); text-shadow: 0 0 15px rgba(255,230,0,0.4); font-size: 18px; }
+.rank-2 .lb-rank { color: var(--neon-blue); text-shadow: 0 0 15px rgba(0,212,255,0.3); font-size: 16px; }
+.rank-3 .lb-rank { color: var(--neon-purple); text-shadow: 0 0 15px rgba(191,90,242,0.3); }
+
+.lb-rank .trophy { display: flex; justify-content: center; margin-bottom: 4px; }
+
+.lb-msg {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text-mid);
+}
+
+.rank-1 .lb-msg { color: var(--text-primary); font-size: 14px; }
+
+.lb-sol {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.rank-1 .lb-sol { color: var(--neon-yellow); }
+.rank-2 .lb-sol { color: var(--neon-blue); }
+.rank-3 .lb-sol { color: var(--neon-purple); }
+
+.lb-time {
+  font-size: 10px;
+  color: var(--text-dim);
+  text-align: right;
+}
+
+/* ═══════════════════════════════════════
+   STATS BAR
+   ═══════════════════════════════════════ */
+.stats-section {
+  padding: 0 32px 80px;
+}
+
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.stat-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  padding: 28px 20px;
+  text-align: center;
+  clip-path: polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 4px 100%, 0 calc(100% - 4px));
+}
+
+.stat-box .stat-num {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 20px;
+  margin-bottom: 8px;
+}
+
+.stat-box:nth-child(1) .stat-num { color: var(--neon-pink); }
+.stat-box:nth-child(2) .stat-num { color: var(--neon-yellow); }
+.stat-box:nth-child(3) .stat-num { color: var(--neon-blue); }
+.stat-box:nth-child(4) .stat-num { color: var(--neon-green); }
+
+.stat-box .stat-label {
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+/* ═══════════════════════════════════════
+   FOOTER
+   ═══════════════════════════════════════ */
+.footer {
+  border-top: 1px solid var(--border-subtle);
+  padding: 40px 32px;
+  text-align: center;
+}
+
+.footer .footer-logo {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  color: var(--neon-pink);
+  letter-spacing: 2px;
+  text-shadow: 0 0 20px rgba(255,0,100,0.3);
+  margin-bottom: 12px;
+}
+
+.footer .footer-text {
+  font-size: 11px;
+  color: var(--text-dim);
+  line-height: 1.8;
+}
+
+.footer .footer-links {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+}
+
+.footer .footer-links a {
+  font-size: 10px;
+  color: var(--text-dim);
+  text-decoration: none;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  transition: color 0.3s;
+}
+
+.footer .footer-links a:hover {
+  color: var(--neon-blue);
+}
+
+/* ═══════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════ */
+@media (max-width: 768px) {
+  .navbar { padding: 0 16px; }
+  .nav-stats { display: none; }
+  .hero { padding: 80px 16px 60px; }
+  .coin-slot { flex-direction: column; text-align: center; padding: 20px; }
+  .steps-grid { grid-template-columns: 1fr 1fr; }
+  .lb-header, .lb-row {
+    grid-template-columns: 40px 1fr 70px;
+  }
+  .lb-time { display: none; }
+  .stats-bar { grid-template-columns: 1fr 1fr; }
+  .hero-cta { flex-direction: column; align-items: stretch; }
+  .hero-cta .btn-arcade { text-align: center; }
+  .quick-amounts { flex-wrap: wrap; }
+}
+
+@media (max-width: 480px) {
+  .steps-grid { grid-template-columns: 1fr; }
+  .stats-bar { grid-template-columns: 1fr 1fr; }
+  .lb-header, .lb-row {
+    grid-template-columns: 36px 1fr 60px;
+    gap: 10px;
+    padding: 16px 12px;
+  }
+  .lb-msg { font-size: 12px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Background effects -->
+<div class="bg-effects">
+  <div class="grid"></div>
+  <div class="glow-top"></div>
+  <div class="glow-bottom"></div>
+</div>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="nav-logo">⬡ SOLWALL</div>
+  <div class="nav-stats">
+    <div class="ns">Messages: <span id="navMsgCount">2,847</span></div>
+    <div class="ns">Top Bid: <span id="navTopBid">◎ 5.2</span></div>
+  </div>
+  <button class="nav-cta" onclick="scrollToDemo()">Post Now</button>
+</nav>
+
+<!-- Page content -->
+<div class="page-wrapper">
+
+  <!-- ═══ HERO ═══ -->
+  <section class="hero" id="hero">
+    <div class="hero-badge">
+      <span class="live-dot"></span>
+      Live on Solana Mainnet
+    </div>
+
+    <h1>
+      <span class="line1">The</span><br>
+      <span class="line2">Internet</span><br>
+      <span class="line3">Wall</span>
+    </h1>
+
+    <p class="hero-subtitle">
+      Post a message. Pay what you want in SOL.<br>
+      <strong>The more you pay, the higher you rank.</strong><br>
+      Minimum ◎ 0.01 — no maximum. No wallet connect needed.
+    </p>
+
+    <div class="coin-slot">
+      <div class="sol-icon">◎</div>
+      <div class="slot-info">
+        <div class="slot-main">Insert SOL to Post</div>
+        <div class="slot-sub">
+          Min <span class="highlight">◎ 0.01</span> — No cap. Pay more = rank higher.
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-cta">
+      <button class="btn-arcade primary" onclick="scrollToDemo()">→ Post a Message</button>
+      <a class="btn-arcade secondary" href="#wall">↓ View the Wall</a>
+    </div>
+
+    <div class="scroll-hint">
+      <span>Scroll</span>
+      <div class="arrow">▼</div>
+    </div>
+  </section>
+
+
+  <!-- ═══ HOW IT WORKS ═══ -->
+  <section class="how-section">
+    <div class="section-label">
+      <span class="pink">// </span>How It Works<span class="pink"> //</span>
+    </div>
+
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">01</div>
+        <div class="step-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--neon-pink)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div>
+        <div class="step-title">Write</div>
+        <div class="step-desc">Type your message. 280 characters max. Say what matters.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">02</div>
+        <div class="step-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--neon-blue)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="6" x2="12" y2="18"/><path d="M15.5 9.5c0-1.38-1.57-2.5-3.5-2.5S8.5 8.12 8.5 9.5c0 1.38 1.57 2.5 3.5 2.5s3.5 1.12 3.5 2.5c0 1.38-1.57 2.5-3.5 2.5s-3.5-1.12-3.5-2.5"/></svg></div>
+        <div class="step-title">Set Price</div>
+        <div class="step-desc">Choose how much SOL to pay. Minimum ◎ 0.01. More SOL = higher rank on the wall.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">03</div>
+        <div class="step-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--neon-yellow)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="8" height="8" rx="1"/><rect x="14" y="2" width="8" height="8" rx="1"/><rect x="2" y="14" width="8" height="8" rx="1"/><path d="M14 14h2v2h-2z"/><path d="M20 14h2v2h-2z"/><path d="M14 20h2v2h-2z"/><path d="M20 20h2v2h-2z"/><path d="M17 17h2v2h-2z"/></svg></div>
+        <div class="step-title">Scan & Send</div>
+        <div class="step-desc">Scan the QR or copy the address. Send from Phantom, Backpack, any wallet.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">04</div>
+        <div class="step-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--neon-green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+        <div class="step-title">Live!</div>
+        <div class="step-desc">Payment verified on-chain. Your message goes live instantly on the wall.</div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ═══ INTERACTIVE DEMO ═══ -->
+  <section class="demo-section" id="demo">
+    <div class="section-label">
+      <span class="blue">→ </span>Post Your Message<span class="blue"> ←</span>
+    </div>
+
+    <div class="demo-container">
+      <div class="demo-box">
+        <div class="demo-header">
+          <div class="dh-left">
+            <div class="dh-dots"><span></span><span></span><span></span></div>
+            <div class="dh-title">New Message</div>
+          </div>
+          <div class="dh-status" id="demoStep">Step 1 of 3</div>
+        </div>
+        <div class="demo-body">
+
+          <!-- STEP 1: Write message + set amount -->
+          <div class="form-step active" id="formStep1">
+            <label class="form-label">Your Message</label>
+            <textarea class="msg-textarea" id="msgInput" placeholder="What do you want the world to read?" maxlength="280" rows="4"></textarea>
+            <div class="char-count" id="charCount">0 / 280</div>
+
+            <div class="amount-section">
+              <label class="form-label">How Much SOL?</label>
+              <div class="sol-input-wrap">
+                <span class="sol-prefix">◎</span>
+                <input type="number" class="sol-input" id="solInput" value="0.01" min="0.01" step="0.01">
+                <span class="sol-suffix">SOL</span>
+              </div>
+              <div class="quick-amounts">
+                <button class="quick-amt" onclick="setAmount(0.01)">0.01</button>
+                <button class="quick-amt" onclick="setAmount(0.05)">0.05</button>
+                <button class="quick-amt" onclick="setAmount(0.1)">0.1</button>
+                <button class="quick-amt" onclick="setAmount(0.5)">0.5</button>
+                <button class="quick-amt" onclick="setAmount(1)">1.0</button>
+                <button class="quick-amt" onclick="setAmount(5)">5.0</button>
+              </div>
+              <div class="rank-preview" id="rankPreview">
+                <span class="rank-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--neon-green)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>
+                <span id="rankText">At ◎ 0.01 your message would rank #48 on the wall</span>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button class="btn-arcade primary" onclick="goToPayment()" style="width:100%">
+                Generate Payment →
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 2: Payment instructions -->
+          <div class="form-step" id="formStep2">
+            <div class="payment-display">
+              <label class="form-label" style="text-align:center">Scan QR or Copy Address</label>
+
+              <div class="qr-placeholder" id="qrCode">
+                <div class="qr-grid" id="qrGrid"></div>
+              </div>
+
+              <div class="payment-amount-display">
+                ◎ <span id="payAmount">0.01</span> SOL
+                <small>Send exact amount to confirm your message</small>
+              </div>
+
+              <div class="payment-addr">
+                <span class="addr-text" id="payAddr">cute5Z5SPc9uRLWmea8x3YVAb8ycPUe4cC4qQssdh62</span>
+                <button class="copy-btn" onclick="copyAddr()">Copy</button>
+              </div>
+
+              <div class="payment-status">
+                <div class="spinner"></div>
+                Waiting for payment... Scanning Solana blockchain
+              </div>
+
+              <div class="form-actions" style="margin-top:20px">
+                <button class="btn-arcade secondary" onclick="goBack()" style="flex:1; text-align:center">← Back</button>
+                <button class="btn-arcade primary" onclick="simulateConfirm()" style="flex:1; text-align:center">Demo: Confirm ✓</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 3: Confirmed -->
+          <div class="form-step" id="formStep3">
+            <div class="confirm-display">
+              <div class="check-icon"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="var(--neon-green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+              <div class="confirm-title">Message Published!</div>
+              <div class="confirm-sub">Your message is now live on the Internet Wall</div>
+              <a href="#wall" class="tx-link" onclick="resetForm()">
+                View on Solscan: 4kR9...xF2m →
+              </a>
+              <div class="form-actions" style="margin-top:24px">
+                <button class="btn-arcade primary" onclick="resetForm()" style="width:100%; text-align:center">
+                  Post Another →
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ═══ LEADERBOARD WALL ═══ -->
+  <section class="wall-section" id="wall">
+    <div class="wall-header">
+      <h2>
+        <span class="yellow">⬡</span> High Score Board <span class="yellow">⬡</span>
+      </h2>
+      <p class="wall-subtitle">
+        Ranked by SOL paid — <span class="accent">pay more to climb</span>
+      </p>
+    </div>
+
+    <div class="leaderboard">
+      <div class="lb-header">
+        <span>Rank</span>
+        <span>Message</span>
+        <span style="text-align:right">Paid</span>
+        <span style="text-align:right">When</span>
+      </div>
+
+      <div class="lb-row rank-1">
+        <div class="lb-rank"><span class="trophy"><svg width="18" height="18" viewBox="0 0 24 24" fill="var(--neon-yellow)" stroke="none"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm0 0h14v2a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-2z"/></svg></span>#1</div>
+        <div class="lb-msg">This is the most expensive sentence on the internet. Worth every lamport. You're welcome, future archaeologists.</div>
+        <div class="lb-sol">◎ 5.200</div>
+        <div class="lb-time">2 hr ago</div>
+      </div>
+
+      <div class="lb-row rank-2">
+        <div class="lb-rank">#2</div>
+        <div class="lb-msg">Outbidding the top post by tomorrow. Consider this a warning.</div>
+        <div class="lb-sol">◎ 3.000</div>
+        <div class="lb-time">5 hr ago</div>
+      </div>
+
+      <div class="lb-row rank-3">
+        <div class="lb-rank">#3</div>
+        <div class="lb-msg">From Lagos with love. The internet has no borders, and this wall proves it.</div>
+        <div class="lb-sol">◎ 1.500</div>
+        <div class="lb-time">8 hr ago</div>
+      </div>
+
+      <div class="lb-row">
+        <div class="lb-rank" style="color:var(--text-dim)">#4</div>
+        <div class="lb-msg">Built my first dApp last week. Paying $1 to celebrate. Ship it.</div>
+        <div class="lb-sol" style="color:var(--neon-green)">◎ 1.000</div>
+        <div class="lb-time">12 hr ago</div>
+      </div>
+
+      <div class="lb-row">
+        <div class="lb-rank" style="color:var(--text-dim)">#5</div>
+        <div class="lb-msg">If you're reading this 50 years from now — sorry about the climate. We tried (kind of).</div>
+        <div class="lb-sol" style="color:var(--text-mid)">◎ 0.500</div>
+        <div class="lb-time">1 day ago</div>
+      </div>
+
+      <div class="lb-row">
+        <div class="lb-rank" style="color:var(--text-dim)">#6</div>
+        <div class="lb-msg">Solana: 400ms finality. This message was on-chain before you finished blinking.</div>
+        <div class="lb-sol" style="color:var(--text-mid)">◎ 0.250</div>
+        <div class="lb-time">1 day ago</div>
+      </div>
+
+      <div class="lb-row">
+        <div class="lb-rank" style="color:var(--text-dim)">#7</div>
+        <div class="lb-msg">gm from Buenos Aires. first time paying to post something that actually lasts.</div>
+        <div class="lb-sol" style="color:var(--text-mid)">◎ 0.100</div>
+        <div class="lb-time">2 days ago</div>
+      </div>
+
+      <div class="lb-row">
+        <div class="lb-rank" style="color:var(--text-dim)">#8</div>
+        <div class="lb-msg">My daughter was born today. Sophia. Welcome to the world. — Dad</div>
+        <div class="lb-sol" style="color:var(--text-mid)">◎ 0.080</div>
+        <div class="lb-time">2 days ago</div>
+      </div>
+
+      <div class="lb-row">
+        <div class="lb-rank" style="color:var(--text-dim)">#9</div>
+        <div class="lb-msg">信じることから始まる。First Japanese message on the wall.</div>
+        <div class="lb-sol" style="color:var(--text-mid)">◎ 0.050</div>
+        <div class="lb-time">3 days ago</div>
+      </div>
+
+      <div class="lb-row">
+        <div class="lb-rank" style="color:var(--text-dim)">#10</div>
+        <div class="lb-msg">Testing from São Paulo. Works perfectly. Simplest crypto app I've ever used.</div>
+        <div class="lb-sol" style="color:var(--text-dim)">◎ 0.010</div>
+        <div class="lb-time">3 days ago</div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ═══ STATS ═══ -->
+  <section class="stats-section">
+    <div class="stats-bar">
+      <div class="stat-box">
+        <div class="stat-num">2,847</div>
+        <div class="stat-label">Messages</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">◎ 184</div>
+        <div class="stat-label">Total SOL</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">84</div>
+        <div class="stat-label">Countries</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">∞</div>
+        <div class="stat-label">Expiry</div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ═══ FOOTER ═══ -->
+  <footer class="footer">
+    <div class="footer-logo">⬡ SOLWALL</div>
+    <div class="footer-text">
+      Permanent. Uncensorable. Ranked by conviction.<br>
+      Built on Solana. No wallet connect required.
+    </div>
+    <div class="footer-links">
+      <a href="#">GitHub</a>
+      <a href="#">Solscan</a>
+      <a href="#">Docs</a>
+      <a href="#">Twitter</a>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+/* ═══════════════════════════════════════
+   STARS GENERATION
+   ═══════════════════════════════════════ */
+(function generateStars() {
+  const bg = document.querySelector('.bg-effects');
+  for (let i = 0; i < 60; i++) {
+    const star = document.createElement('div');
+    star.className = 'star';
+    star.style.cssText = `
+      left: ${Math.random() * 100}%;
+      top: ${Math.random() * 100}%;
+      --dur: ${2 + Math.random() * 5}s;
+      --max-op: ${0.2 + Math.random() * 0.5};
+      animation-delay: ${Math.random() * 5}s;
+    `;
+    bg.appendChild(star);
+  }
+})();
+
+/* ═══════════════════════════════════════
+   QR CODE GENERATION (visual only)
+   ═══════════════════════════════════════ */
+(function generateQR() {
+  const grid = document.getElementById('qrGrid');
+  // Simple visual QR pattern
+  const size = 15;
+  for (let i = 0; i < size * size; i++) {
+    const span = document.createElement('span');
+    const row = Math.floor(i / size);
+    const col = i % size;
+
+    // Corner squares
+    const isCorner = (row < 4 && col < 4) || (row < 4 && col > 10) || (row > 10 && col < 4);
+    const isCornerInner = (row >= 1 && row <= 2 && col >= 1 && col <= 2) ||
+                          (row >= 1 && row <= 2 && col >= 12 && col <= 13) ||
+                          (row >= 12 && row <= 13 && col >= 1 && col <= 2);
+    const isCornerBorder = isCorner && !isCornerInner &&
+                           ((row === 0 || row === 3 || col === 0 || col === 3) ||
+                            (row === 0 || row === 3 || col === 11 || col === 14) ||
+                            (row === 11 || row === 14 || col === 0 || col === 3));
+
+    if (isCornerInner || isCornerBorder) {
+      span.className = '';
+    } else if (isCorner) {
+      span.className = 'w';
+    } else {
+      span.className = Math.random() > 0.5 ? '' : 'w';
+    }
+    grid.appendChild(span);
+  }
+})();
+
+/* ═══════════════════════════════════════
+   FORM INTERACTIONS
+   ═══════════════════════════════════════ */
+const msgInput = document.getElementById('msgInput');
+const charCount = document.getElementById('charCount');
+const solInput = document.getElementById('solInput');
+const rankPreview = document.getElementById('rankPreview');
+const rankText = document.getElementById('rankText');
+
+// Sample leaderboard data for rank estimation
+const sampleAmounts = [5.2, 3.0, 1.5, 1.0, 0.5, 0.25, 0.1, 0.08, 0.05, 0.01];
+
+msgInput.addEventListener('input', function() {
+  const len = this.value.length;
+  charCount.textContent = `${len} / 280`;
+  charCount.className = 'char-count' + (len > 260 ? (len > 280 ? ' over' : ' warn') : '');
+});
+
+solInput.addEventListener('input', updateRankPreview);
+
+function updateRankPreview() {
+  const val = parseFloat(solInput.value) || 0;
+  if (val < 0.01) {
+    rankText.textContent = 'Minimum is ◎ 0.01 SOL';
+    return;
+  }
+  let rank = 1;
+  for (const amt of sampleAmounts) {
+    if (val < amt) rank++;
+  }
+  const total = sampleAmounts.length + 1;
+  if (rank === 1) {
+    rankText.innerHTML = `At ◎ ${val} you'd be <strong style="color:var(--neon-yellow)">▲ #1 on the wall!</strong>`;
+  } else if (rank <= 3) {
+    rankText.innerHTML = `At ◎ ${val} you'd rank <strong style="color:var(--neon-blue)">#${rank}</strong> — top 3!`;
+  } else {
+    rankText.textContent = `At ◎ ${val} your message would rank #${rank} on the wall`;
+  }
+}
+
+function setAmount(val) {
+  solInput.value = val;
+  updateRankPreview();
+}
+
+function showStep(n) {
+  document.querySelectorAll('.form-step').forEach(s => s.classList.remove('active'));
+  document.getElementById('formStep' + n).classList.add('active');
+  document.getElementById('demoStep').textContent = `Step ${n} of 3`;
+}
+
+function goToPayment() {
+  const msg = msgInput.value.trim();
+  const sol = parseFloat(solInput.value);
+
+  if (!msg) {
+    msgInput.style.borderColor = 'var(--neon-pink)';
+    msgInput.focus();
+    setTimeout(() => msgInput.style.borderColor = '', 2000);
+    return;
+  }
+  if (!sol || sol < 0.01) {
+    solInput.style.borderColor = 'var(--neon-pink)';
+    solInput.focus();
+    setTimeout(() => solInput.style.borderColor = '', 2000);
+    return;
+  }
+
+  // Add unique micro-amount to prevent collision
+  const uniqueAmount = sol + (Math.random() * 0.0009 + 0.0001);
+  document.getElementById('payAmount').textContent = uniqueAmount.toFixed(6);
+
+  showStep(2);
+}
+
+function goBack() {
+  showStep(1);
+}
+
+function simulateConfirm() {
+  showStep(3);
+}
+
+function resetForm() {
+  msgInput.value = '';
+  solInput.value = '0.01';
+  charCount.textContent = '0 / 280';
+  charCount.className = 'char-count';
+  updateRankPreview();
+  showStep(1);
+}
+
+function copyAddr() {
+  const addr = document.getElementById('payAddr').textContent;
+  navigator.clipboard.writeText(addr).then(() => {
+    const btn = document.querySelector('.copy-btn');
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy', 2000);
+  });
+}
+
+function scrollToDemo() {
+  document.getElementById('demo').scrollIntoView({ behavior: 'smooth' });
+}
+
+// Init
+updateRankPreview();
+</script>
+
+</body>
+</html>
